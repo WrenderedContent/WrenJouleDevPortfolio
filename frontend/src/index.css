@@ -1,0 +1,107 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Reset and base styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* Remove default Vite styles that conflict with our design */
+h1 {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.center-mix:has(> a):has(img) {
+    display: flex;
+    flex-direction: row;
+    justify-content: safe center;
+    align-items: safe center;
+    margin: auto;
+}
+
+a:has(img) img {
+    height: 1em;
+    width: auto;
+}
+
+.header-logo-img {
+    height: 0.9em;
+    width: auto;
+    vertical-align: text-bottom;
+    margin-bottom: 0.35rem;
+    margin-right: 0.5rem;
+}
+
+.main-navigation {
+    background-color: #1f7092;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: row;
+}
+
+    .main-navigation a {
+        display: block;
+        padding: 1em;
+        text-decoration: none;
+        color: white;
+
+        /* Add transparent background color and transition */
+        background-color: transparent;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+        .main-navigation a:hover {
+            background-color: #ffffff55;
+        }
+        .main-navigation a.active {
+            background-color: #ffffff33;
+        }
+
+        .main-navigation a.right-link {
+            margin-left: auto;
+        }

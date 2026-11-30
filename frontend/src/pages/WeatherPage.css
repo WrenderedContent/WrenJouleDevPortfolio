@@ -1,0 +1,193 @@
+
+.weather-section {
+    animation: fadeInUp 0.6s ease-out;
+    animation-delay: 0.1s;
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+}
+
+.weather-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+.weather-card {
+    padding: 1.25rem;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .weather-card {
+        border: 1px solid currentColor;
+    }
+}
+
+/* Weather grid */
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.weather-card {
+    background: var(--weather-card-bg);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+    border: 1px solid var(--weather-card-border);
+    backdrop-filter: blur(10px);
+    min-height: var(--tile-min-height);
+}
+
+    .weather-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .weather-card:focus-within {
+        outline: 2px solid var(--focus-color);
+        outline-offset: 2px;
+    }
+
+.weather-date {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--date-color);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+
+.weather-summary {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--summary-color);
+    min-height: 1.5rem;
+    margin: 0;
+}
+
+.weather-temps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--weather-card-border);
+}
+
+.temp-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.temp-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-gradient-start) 0%, var(--accent-gradient-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.temp-unit {
+    font-size: 0.75rem;
+    color: var(--temp-unit-color);
+    margin-top: 0.125rem;
+}
+
+/* Counter area */
+.counter-card .section-header {
+    margin-bottom: 0;
+}
+
+.counter-panel {
+    background: var(--weather-card-bg);
+    border-radius: 0.75rem;
+    border: 1px solid var(--weather-card-border);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--tile-gap);
+    min-height: var(--tile-min-height);
+    backdrop-filter: blur(10px);
+    flex: 1;
+}
+
+.counter-value-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    flex: 1;
+    margin-bottom: var(--tile-gap);
+    text-align: center;
+}
+
+.counter-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    font-weight: 600;
+}
+
+.counter-value {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent-gradient-start) 0%, var(--accent-gradient-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.increment-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, var(--accent-gradient-start) 0%, var(--accent-gradient-end) 100%);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0 1.5rem;
+    height: var(--cta-height);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    width: 100%;
+    margin-top: auto;
+}
+
+    .increment-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .increment-button:active {
+        transform: translateY(0);
+    }
+
+    .increment-button:focus-visible {
+        outline: 3px solid var(--accent-gradient-end);
+        outline-offset: 2px;
+    }
+
+.increment-icon {
+    transition: transform 0.3s ease;
+}
+
+.increment-button:hover .increment-icon {
+    transform: scale(1.1);
+}
