@@ -1,14 +1,13 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+    color-scheme: light dark;
+    --golden-ratio: 1.6180339887;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* Reset and base styles */
@@ -84,24 +83,57 @@ a:has(img) img {
     flex-direction: row;
 }
 
-    .main-navigation a {
-        display: block;
-        padding: 1em;
-        text-decoration: none;
-        color: white;
+.nav-list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
 
-        /* Add transparent background color and transition */
-        background-color: transparent;
-        transition: background-color 0.2s ease-in-out;
-    }
+.main-navigation li {
+    display: block;
+    padding: 1em;
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+}
 
-        .main-navigation a:hover {
+.nav-link, .nav-button, .submenu-link {
+    text-decoration: none;
+    color: white;
+    inset: 0;
+    border: none;
+    font-size: inherit;
+    /* Add transparent background color and transition */
+    background-color: transparent;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.submenu {
+    position: absolute;
+    background: #2e2e2e;
+    padding: 0;
+    top: 3.5em;
+    left: 0;
+}
+
+.navIconDown {
+    margin-left: 0.5em;
+    font-size: 80%;
+}
+
+.nav-link::after, .submenu-link::after {
+    content: "";
+    position: absolute;
+    inset: 0; /* Stretches to fill the container */
+}
+
+        .main-navigation li:hover {
             background-color: #ffffff55;
         }
-        .main-navigation a.active {
+        .main-navigation li:has(a.active) {
             background-color: #ffffff33;
         }
 
-        .main-navigation a.right-link {
+        .main-navigation li.right-link {
             margin-left: auto;
         }

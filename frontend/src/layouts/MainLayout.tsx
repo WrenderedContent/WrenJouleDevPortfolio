@@ -1,15 +1,14 @@
-import { NavLink, Outlet } from 'react-router-dom'
 import LinkedInLogo from '/logos/InBug-White.png';
+import { Outlet } from 'react-router-dom'
+import { Navigation } from '../layouts/Navigation'
 
 export function MainLayout() {
+
+    
     return (
         <div className="app-container">
             <title>Wren Joule - Dev</title>
-            <nav className="main-navigation">
-                <NavLink to="/">Home</NavLink>
-                <NavLink to="/weather">Weather Demo</NavLink>
-                <NavLink className="right-link" to="/about">About</NavLink>
-            </nav>
+            <Navigation/>
             <header className="app-header">
                 <h1 className="app-title">Wren Joule Olson-Taylor</h1>
                 <p className="app-subtitle center-mix">

@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import type { WeatherForecast } from '../../types/api_objects/WeatherModels';
 import './WeatherPage.css'
 
-export function WeatherPage() {
-    const [weatherData, setWeatherData] = useState<WeatherForecast[]>([]);
+export function Demo_ApiIntegration() {
+const [weatherData, setWeatherData] = useState<WeatherForecast[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [useCelsius, setUseCelsius] = useState(false);
@@ -45,7 +45,13 @@ export function WeatherPage() {
           <div className="card">
               <div className="section-header">
                   <h2 id="weather-heading" className="section-title">Weather Forecast</h2>
-                  <p>This is a mock service that returns random data each time you refresh. It was originally included in the default Aspire project, but I modified its back-end to make the components more reusable, set up MVC controllers with dependency injection, and implemented the API data as an interface that I can swap out with real data at some point.</p>
+                  
+                  <p>This is a mock service that returns random data each time you refresh.
+                  It was originally included in the default Aspire project, but I modified its back-end to make the components more reusable,
+                  set up MVC controllers with dependency injection, and implemented the API data as an interface.</p>
+
+                  <p>I'm still working on the site, but this data will be replaced with a real API integration soon.</p>
+                  
                   <div className="header-actions">
                       <fieldset className="toggle-switch" aria-label="Temperature unit selection">
                           <legend className="visually-hidden">Temperature unit</legend>

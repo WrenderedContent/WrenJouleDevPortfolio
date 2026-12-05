@@ -31,6 +31,7 @@ if (app.Environment.IsDevelopment())
 app.MapDefaultEndpoints();
 
 app.UseFileServer();
+app.MapFallbackToFile("index.html");
 
 app.Run();
 
