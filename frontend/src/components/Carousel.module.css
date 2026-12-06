@@ -77,7 +77,8 @@
         /* Padding lets the first and last cards snap cleanly into the center */
         padding-inline: calc(50% - (24em / var(--golden-ratio)) / 2);
         padding-block: 3em; /* Extra room so rotated/scaled cards don't clip vertically */
-        gap: 0.5em; /* Negative margin or small gap controls overlap */
+        /*gap: 0.5em;*/ /* Negative margin or small gap controls overlap */
+        scrollbar-width: none;
         position: relative;
     }
 
@@ -91,6 +92,8 @@
         /* Reset desktop grid offsets */
         grid-area: auto;
         margin: 0;
+        /* Slight negative horizontal margin tucks side cards behind the active card */
+        margin-inline: -0.75em;
         /* Drive rotation and arch dynamically from scroll progress (--scroll-offset: -1 to 1) */
         /* Snaps anything within ±0.05 of center to an exact 0deg */
         --clean-offset: calc( sign(var(--scroll-offset, 0)) * max(0, abs(var(--scroll-offset, 0)) - 0.05) );

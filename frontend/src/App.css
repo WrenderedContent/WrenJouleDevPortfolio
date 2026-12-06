@@ -513,6 +513,10 @@
   transform: scale(1.1);
 }
 
+@media (min-width: 768px){
+    .mobileOnly { display: none; }
+}
+
 @media (max-width: 768px) {
   :root {
     --cta-height: 2.75rem;
