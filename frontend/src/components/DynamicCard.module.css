@@ -4,35 +4,24 @@
     background: linear-gradient(145deg, var(--base-color, blue) 0%, #3e3e3e 100%);
     box-shadow: rgba(0,0,0,0.4) 10px 10px;
     padding: 1em;
-    cursor: pointer;
-    display: inline-block;
-    grid-area: 1 / 1;
-    position: relative; /* Creates a boundary for the inner link to stretch across the clickable area */
-
     /* Standard sizing */
     height: 24em;
     width: calc(24em / var(--golden-ratio));
-    margin-left: calc(var(--rotate-angle, 0) * 0.75em + 7.5em);
-    margin-top: calc(abs(var(--rotate-angle, 0)) * 0.125em);
-    z-index: 1;
-    
-    /* Rotate by the defined amount */
-    transform-origin: bottom center;
-    rotate: calc(var(--rotate-angle, 0) * 1deg);
-    transition: scale 0.2s ease-in-out;
 }
 
 .container > h3 { text-align: center;}
 
 .container > h3 a { text-decoration: none; color: white; }
 
-.stretched_link::after {
-    content: "";
-    position: absolute;
-    inset: 0;   /* Stretches to fill the container */
-}
 
-.container:hover{
-    scale: 1.1;
-    z-index: 2;
+@media (min-width: 768px) {
+    .container {
+        cursor: pointer;
+    }
+
+    .stretched_link::after {
+        content: "";
+        position: absolute;
+        inset: 0; /* Stretches to fill the container */
+    }
 }

@@ -1,0 +1,152 @@
+
+.carousel {
+    position: relative;
+    height: fit-content;
+    width: 100vw;
+    /* Make sure the card transitions don't overlap with text, headers, or footers */
+    padding-top: 2em;
+    padding-bottom: 2em;
+    display: grid;
+    /*display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;*/
+    place-items: center;
+    touch-action: pan-y; /* Allows vertical page scroll, lets JS capture horizontal swipes */
+    user-select: none; /* Prevents text selection while dragging */
+
+    /* Defaults */
+    --rotate-angle: 0;
+    --card-rotation: 10 !important;
+}
+
+
+
+.carousel-item {
+    display: inline-block;
+    grid-area: 1 / 1;
+    position: relative; /* Creates a boundary for the inner link to stretch across the clickable area */
+    --offset-index: 1;
+    /*--card-rotation: calc(var(--offset-index, 1) * var(--rotate-angle));*/
+    /* Calculate positioning of X and Y based on the angle requested */
+    --spread-x: calc(var(--card-rotation, 0) * 0.75em);
+    --drop-y: calc(abs(var(--card-rotation, 0)) * 0.15em);
+    z-index: 1;
+    /* Rotate by the defined amount */
+    transform-origin: bottom center;
+    translate: var(--spread-x) var(--drop-y);
+    rotate: calc(var(--card-rotation, 0) * 1deg);
+    transition: scale 0.2s ease-in-out, z-index 0.05s ease-in-out, translate 0.3s ease-in-out, margin 0.25s ease-out;
+}
+
+.carousel-dot-left, .carousel-dot-right {
+    display: none;
+    position: absolute;
+    top: 30%;
+    opacity: 50%;
+}
+
+.carousel-dot-left {
+    left: 10%;
+}
+
+.carousel-dot-right {
+    right: 10%;
+}
+
+@media (min-width: 768px){
+    .carousel-item {
+        --offset-index: 1;
+        --card-rotation: calc(var(--offset-index, 1) * var(--rotate-angle));
+    }
+
+    .carousel-item:hover,
+    .carousel-item.is-active {
+        scale: 1.05;
+        z-index: 2;
+        /* Nudge the hovered card slightly upward so it stands out more */
+        translate: var(--spread-x) calc(var(--drop-y) - 0.5em);
+    }
+}
+
+@media (max-width: 768px) {
+    .carousel {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        /* Padding lets the first and last cards snap cleanly into the center */
+        padding-inline: calc(50% - (24em / var(--golden-ratio)) / 2);
+        padding-block: 3em; /* Extra room so rotated/scaled cards don't clip vertically */
+        gap: 0.5em; /* Negative margin or small gap controls overlap */
+        position: relative;
+    }
+
+        .carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+    .carousel-item {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+        /* Reset desktop grid offsets */
+        grid-area: auto;
+        margin: 0;
+        /* Drive rotation and arch dynamically from scroll progress (--scroll-offset: -1 to 1) */
+        /* Snaps anything within ±0.05 of center to an exact 0deg */
+        --clean-offset: calc( sign(var(--scroll-offset, 0)) * max(0, abs(var(--scroll-offset, 0)) - 0.05) );
+        --dynamic-angle: calc(var(--clean-offset, 0) * var(--rotate-angle) * 1deg);
+        --drop-y: calc(abs(var(--scroll-offset, 0)) * 1.5em);
+        transform-origin: bottom center;
+        rotate: var(--dynamic-angle);
+        translate: 0 var(--drop-y);
+        transition: scale 0.2s ease-out, z-index 0.05s;
+    }
+
+        /* Highlight whichever card is currently snapped in the center */
+        .carousel-item[data-centered="true"] {
+            scale: 1.08;
+            z-index: 2;
+        }
+        .carousel-item[data-centered="false"] {
+            opacity: 0.5;
+        }
+
+        .carousel-item[data-centered="false"]:hover {
+            opacity: 0.65;
+        }
+
+            .carousel-item[data-centered="false"] .carousel-dot-left,
+            .carousel-item[data-centered="false"] .carousel-dot-right {
+                display: block;
+            }
+
+            .carousel-item[data-centered="false"]:hover .carousel-dot-left,
+            .carousel-item[data-centered="false"]:hover .carousel-dot-right {
+                opacity: 1;
+            }
+
+}
+
+@keyframes fan-on-scroll {
+    /* Card entering from the right */
+    0% {
+        rotate: 14deg;
+        translate: 0 2em;
+        scale: 0.92;
+        z-index: 1;
+    }
+    /* Card snapped in the dead center */
+    50% {
+        rotate: 0deg;
+        translate: 0 -0.5em;
+        scale: 1.08;
+        z-index: 10;
+    }
+    /* Card exiting to the left */
+    100% {
+        rotate: -14deg;
+        translate: 0 2em;
+        scale: 0.92;
+        z-index: 1;
+    }
+}
