@@ -7,12 +7,7 @@
     padding-top: 2em;
     padding-bottom: 2em;
     display: grid;
-    /*display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 12px;*/
     place-items: center;
-    touch-action: pan-y; /* Allows vertical page scroll, lets JS capture horizontal swipes */
     user-select: none; /* Prevents text selection while dragging */
 
     /* Defaults */
@@ -27,7 +22,6 @@
     grid-area: 1 / 1;
     position: relative; /* Creates a boundary for the inner link to stretch across the clickable area */
     --offset-index: 1;
-    /*--card-rotation: calc(var(--offset-index, 1) * var(--rotate-angle));*/
     /* Calculate positioning of X and Y based on the angle requested */
     --spread-x: calc(var(--card-rotation, 0) * 0.75em);
     --drop-y: calc(abs(var(--card-rotation, 0)) * 0.15em);
@@ -94,7 +88,7 @@
         grid-area: auto;
         margin: 0;
         /* Slight negative horizontal margin tucks side cards behind the active card */
-        margin-inline: -0.75em;
+        margin-inline: -1em;
         /* Drive rotation and arch dynamically from scroll progress (--scroll-offset: -1 to 1) */
         /* Snaps anything within ±0.05 of center to an exact 0deg */
         --clean-offset: calc( sign(var(--scroll-offset, 0)) * max(0, abs(var(--scroll-offset, 0)) - 0.05) );
