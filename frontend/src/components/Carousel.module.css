@@ -73,6 +73,7 @@
     .carousel {
         display: flex;
         overflow-x: auto;
+        overflow-y: clip;
         scroll-snap-type: x mandatory;
         /* Padding lets the first and last cards snap cleanly into the center */
         padding-inline: calc(50% - (24em / var(--golden-ratio)) / 2);
