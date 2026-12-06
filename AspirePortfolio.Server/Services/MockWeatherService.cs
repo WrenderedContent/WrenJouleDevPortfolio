@@ -7,24 +7,28 @@ public class MockWeatherService : IWeatherService
 {
     private readonly string[] summaries = ["Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"];
 
-    public async Task<WeatherForecast[]> GetWeatherReportAsync(int days, CancellationToken ct)
+    public async Task<ForecastSummaryDto> GetWeatherReportAsync(string zipCode, int days, bool useCelsius, CancellationToken ct)
     {
-        if (days is < 1 or > 10) throw new ArgumentOutOfRangeException(nameof(days), "Number of days requested must be between 1 and 10");
-
-        List<WeatherForecast> result = new List<WeatherForecast>();
+        List<ForecastPeriodDto> periods = new List<ForecastPeriodDto>();
         for (var index = 1; index <= days; index++)
         {
             ct.ThrowIfCancellationRequested();
-            var forecast = new WeatherForecast
+            var c = Random.Shared.Next(-20, 55);
+            var f = (int)Math.Round((c * 9.0 / 5) + 32);
+            var forecast = new ForecastPeriodDto
             (
-                DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                Random.Shared.Next(-20, 55),
-                summaries[Random.Shared.Next(summaries.Length)]
+                $"Day {index}",
+                useCelsius ? c : f,
+                useCelsius ? "C" : "F",
+                summaries[Random.Shared.Next(summaries.Length)],
+                "Detailed forecast not available for mock weather service",
+                "icon"
+
             );
 
-            result.Add(forecast);
+            periods.Add(forecast);
         }
 
-        return result.ToArray();
+        return new ForecastSummaryDto(zipCode, "Wren City", "Mock Service", DateTime.Now, periods);
     }
 }

@@ -4,5 +4,5 @@ namespace AspirePortfolio.Server.Interfaces;
 
 public interface IWeatherService
 {
-    public Task<WeatherForecast[]> GetWeatherReportAsync(int days, CancellationToken ct);
+    public Task<ForecastSummaryDto> GetWeatherReportAsync(string zipCode, int days, bool celsius, CancellationToken ct);
 }

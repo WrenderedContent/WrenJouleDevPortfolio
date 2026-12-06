@@ -5,6 +5,7 @@ import { AssetImage } from '../components/AssetImage';
 
 export function HomePage() {
 
+    const weatherImagePath = "/placeholder/undraw_weather-app_4cp0.svg";
     const constructionImagePath = "/placeholder/undraw_under-construction_c2y1.svg";
 
     return (
@@ -15,8 +16,8 @@ export function HomePage() {
             <Carousel fanRotation={10}>
                 {/* LEFT */}
                 <DynamicCard title="API Integration" path="/demo/integration" ariaLabel="Link to Demo page: Form Modernization" color="darkblue">
-                    <AssetImage src={constructionImagePath} alt="Under Construction">
-                        <p>Collecting data from external APIs is part of standard practice with any modern app. This demo will connect to a real REST API to service information.</p>
+                    <AssetImage src={weatherImagePath} alt="Weather API">
+                        <p>Collecting data from external APIs is part of standard practice with any modern app. This demo connects to two real REST APIs to service information.</p>
                     </AssetImage>
                 </DynamicCard>
                 

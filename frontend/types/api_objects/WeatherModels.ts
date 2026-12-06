@@ -1,6 +1,16 @@
-export interface WeatherForecast {
-  date: string;
-  temperatureC: number;
-  temperatureF: number;
-  summary: string;
+export interface ForecastSummaryDto {
+  zipCode: string;
+  locationName: string;
+  source: string;
+  fetchedAt: string;
+  periods: ForecastPeriodDto[];
+}
+
+export interface ForecastPeriodDto {
+    name: string;
+    temperature: number;
+    temperatureUnit: string;
+    shortForecast: string;
+    detailedForecast: string;
+    iconUrl: string;
 }

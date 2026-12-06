@@ -1,25 +1,56 @@
-import { useState, useEffect } from 'react';
-import type { WeatherForecast } from '../../types/api_objects/WeatherModels';
+import { useState, useEffect, useCallback, type SubmitEventHandler } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faMagnifyingGlass, faCircleInfo } from "@fortawesome/free-solid-svg-icons";
+import type { ForecastSummaryDto } from '../../types/api_objects/WeatherModels';
 import './WeatherPage.css'
 
 export function Demo_ApiIntegration() {
-const [weatherData, setWeatherData] = useState<WeatherForecast[]>([]);
+    const { zipCode: routeZip } = useParams<{ zipCode?: string }>();
+    const navigate = useNavigate();
+
+    // Fall back to Washington DC if no zip code is in the URL
+    const activeZip = routeZip && /^\d{5}$/.test(routeZip) ? routeZip : '20001';
+
+    const [weatherData, setWeatherData] = useState<ForecastSummaryDto>();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [useCelsius, setUseCelsius] = useState(false);
+    //const [zipCode, setZipCode] = useState<string | null>(activeZip);
+    const [zipInput, setZipInput] = useState(activeZip);
 
-    const fetchWeatherForecast = async () => {
+    const handleZipSubmit: SubmitEventHandler<HTMLFormElement> = (e) => {
+        e.preventDefault();
+        const cleaned = zipInput.trim().slice(0, 5);
+
+        if (!/^\d{5}$/.test(cleaned)) {
+            setError("Please enter a valid 5-digit US zip code.");
+            return;
+        }
+
+        setError(null);
+        navigate(`/demo/integration/${cleaned}`);
+        //setZipCode(cleaned);
+    };
+
+    const fetchWeatherForecast = useCallback(async () => {
         setLoading(true);
         setError(null);
 
         try {
-            const response = await fetch('/api/weather/5day');
+            const delay = new Promise((resolve) => setTimeout(resolve, 250));
+
+            // Run the response, and take at least a little to return
+            const [response] = await Promise.all([
+                fetch(`/api/weather/${activeZip}/5?useCelsius=${useCelsius}`),
+                delay
+            ])
 
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            const data: WeatherForecast[] = await response.json();
+            const data: ForecastSummaryDto = await response.json();
             setWeatherData(data);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to fetch weather data');
@@ -27,32 +58,59 @@ const [weatherData, setWeatherData] = useState<WeatherForecast[]>([]);
         } finally {
             setLoading(false);
         }
-    };
+        // BELOW: This dependency array tells the code to execute this method
+        // whenever one of these values changes.
+    }, [useCelsius, activeZip]);
 
     useEffect(() => {
         fetchWeatherForecast();
-    }, []);
+        // Memorize the result and only change when this changes
+    }, [fetchWeatherForecast]);
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString(undefined, {
+        return new Date(dateString).toLocaleTimeString(undefined, {
             weekday: 'short',
             month: 'short',
             day: 'numeric'
         });
     };
+
   return (
       <section className="weather-section" aria-labelledby="weather-heading">
           <div className="card">
               <div className="section-header">
                   <h2 id="weather-heading" className="section-title">Weather Forecast</h2>
                   
-                  <p>This is a mock service that returns random data each time you refresh.
-                  It was originally included in the default Aspire project, but I modified its back-end to make the components more reusable,
-                  set up MVC controllers with dependency injection, and implemented the API data as an interface.</p>
-
-                  <p>I'm still working on the site, but this data will be replaced with a real API integration soon.</p>
-                  
                   <div className="header-actions">
+                    <fieldset className="zip-field">
+                      <form className="zip-form" onSubmit={handleZipSubmit} role="search" aria-label="Search forecast by zip code">
+                            <label htmlFor="zip-code-input" className="visually-hidden">
+                                US Zip Code
+                            </label>
+                            <input
+                                id="zip-code-input"
+                                className="zip-input"
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]{5}"
+                                maxLength={5}
+                                placeholder="ZIP (e.g. 20001)"
+                                value={zipInput}
+                                onChange={(e) => setZipInput(e.target.value.replace(/\D/g, ""))}
+                                disabled={loading}
+                                aria-invalid={!!error}
+                            />
+                            <button
+                                className="zip-submit-button"
+                                type="submit"
+                                disabled={loading || zipInput.length !== 5}
+                                aria-label="Get weather forecast for entered zip code"
+                            >
+                                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                            </button>
+                        </form>
+                    </fieldset>
+
                       <fieldset className="toggle-switch" aria-label="Temperature unit selection">
                           <legend className="visually-hidden">Temperature unit</legend>
                           <button
@@ -110,7 +168,7 @@ const [weatherData, setWeatherData] = useState<WeatherForecast[]>([]);
                   </div>
               )}
 
-              {loading && weatherData.length === 0 && (
+              {loading && weatherData?.periods.length === 0 && (
                   <div className="loading-skeleton" role="status" aria-live="polite" aria-label="Loading weather data">
                       {[...Array(5)].map((_, i) => (
                           <div key={i} className="skeleton-row" aria-hidden="true" />
@@ -119,25 +177,59 @@ const [weatherData, setWeatherData] = useState<WeatherForecast[]>([]);
                   </div>
               )}
 
-              {weatherData.length > 0 && (
+              {weatherData && weatherData.periods && weatherData.periods.length > 0 && (
+              <>    
+              <h3>NWS 5-Day Weather Report {weatherData.locationName} ({weatherData.zipCode})</h3>
+              <p>
+                Source: {weatherData.source}<br/>
+                as of {formatDate(weatherData.fetchedAt)}
+              </p>
                   <div className="weather-grid">
-                      {weatherData.map((forecast, index) => (
-                          <article key={index} className="weather-card" aria-label={`Weather for ${formatDate(forecast.date)}`}>
+                      {weatherData.periods.map((forecast, index) => (
+                          <article key={index} className="weather-card" aria-label={`Weather for ${forecast.name}`}>
                               <h3 className="weather-date">
-                                  <time dateTime={forecast.date}>{formatDate(forecast.date)}</time>
+                                  {forecast.name}
                               </h3>
-                              <p className="weather-summary">{forecast.summary}</p>
-                              <div className="weather-temps" aria-label={`Temperature: ${useCelsius ? forecast.temperatureC : forecast.temperatureF} degrees ${useCelsius ? 'Celsius' : 'Fahrenheit'}`}>
+                              <p className="weather-summary">
+                                {forecast.shortForecast}
+                                <div className="info-tooltip-wrapper">
+                                    <button
+                                        type="button"
+                                        className="info-button"
+                                        aria-label={`Detailed forecast for ${forecast.name}`}
+                                        aria-describedby={`tooltip-${index}`}
+                                    >
+                                        <FontAwesomeIcon icon={faCircleInfo} title={forecast.detailedForecast}/>
+                                    </button>
+
+                                    <div
+                                        id={`tooltip-${index}`}
+                                        role="tooltip"
+                                        className="info-tooltip-content"
+                                    >
+                                        {forecast.detailedForecast}
+                                    </div>
+                                </div>
+                              </p>
+                              <div className="weather-temps" aria-label={`Temperature: ${forecast.temperature} degrees ${forecast.temperatureUnit}`}>
                                   <div className="temp-group">
                                       <span className="temp-value" aria-hidden="true">
-                                          {useCelsius ? forecast.temperatureC : forecast.temperatureF}°
+                                          {forecast.temperature}°
                                       </span>
-                                      <span className="temp-unit" aria-hidden="true">{useCelsius ? 'Celsius' : 'Fahrenheit'}</span>
+                                      <span className="temp-unit" aria-hidden="true">{forecast.temperatureUnit}</span>
                                   </div>
+                              </div>
+                              <div className="weather-image" aria-hidden="true">
+                                <img
+                                  src={forecast.iconUrl}
+                                  alt={forecast.shortForecast}
+                                  loading="lazy"
+                                />
                               </div>
                           </article>
                       ))}
                   </div>
+              </>
               )}
           </div>
       </section>

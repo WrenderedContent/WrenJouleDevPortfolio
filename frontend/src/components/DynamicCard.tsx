@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 import styles from "./DynamicCard.module.css";
 import type { ReactNode } from 'react';
-import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 
 interface DynamicCardProps {
     ariaLabel?: string;

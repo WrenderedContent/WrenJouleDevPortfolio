@@ -8,9 +8,13 @@ namespace AspirePortfolio.Server.Controllers;
 [Route("api/[controller]")]
 public class WeatherController(IWeatherService _weatherService) : Controller
 {
-    [HttpGet("5day")]
-    public async Task<ActionResult<WeatherForecast[]>> GetFiveDayForecastAsync(CancellationToken ct)
+    [HttpGet("{zip}/{days}")]
+    public async Task<ActionResult<ForecastSummaryDto>> GetFiveDayForecastAsync([FromRoute] string zip, [FromRoute] int days, [FromQuery] bool useCelsius, CancellationToken ct)
     {
-        return await _weatherService.GetWeatherReportAsync(5, ct);
+        if (days is < 1 or > 10) return BadRequest("Number of days requested must be between 1 and 10");
+        if (!int.TryParse(zip, out _)) return BadRequest("Poorly formatted zip code: Expected a 5-digit number");
+        if (zip.Length != 5) return BadRequest("Poorly formatted zip code: Expected exactly 5 digits");
+
+        return await _weatherService.GetWeatherReportAsync(zip, 5, useCelsius, ct);
     }
 }

@@ -1,5 +1,6 @@
 using AspirePortfolio.Server.Interfaces;
 using AspirePortfolio.Server.Services;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,7 +8,27 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 
 // Dependency injection
-builder.Services.AddScoped<IWeatherService, MockWeatherService>();
+builder.Services.AddMemoryCache();
+
+// REAL API CALLS!!!
+var appVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? "1.0.0";
+builder.Services.AddHttpClient("ZipClient", client =>
+{
+    // This API lets us convert US zip codes to Latitude + Longitude
+    client.BaseAddress = new Uri("https://zippopotam.us/");
+});
+
+builder.Services.AddHttpClient("NwsClient", (sp, client) =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    string userHeader = $"{config["Server:Site"]}/{appVersion} ({config["Server:GitHub"]})";
+    client.BaseAddress = new Uri("https://api.weather.gov/");
+    client.DefaultRequestHeaders.Add("User-Agent", userHeader);
+    client.DefaultRequestHeaders.Add("Accept", "application/geo+json");
+});
+
+
+builder.Services.AddScoped<IWeatherService, UsZipCodeWeatherService>();
 
 // Add services for controllers
 builder.Services.AddProblemDetails();
