@@ -15,21 +15,21 @@ export function HomePage() {
 
             <Carousel fanRotation={10}>
                 {/* LEFT */}
-                <DynamicCard title="API Integration" path="/demo/integration" ariaLabel="Link to Demo page: Form Modernization" color="darkblue">
+                <DynamicCard title="API Integration" path="/demo/integration" ariaLabel="Link to Demo page: Form Modernization" color="var(--color1)">
                     <AssetImage src={weatherImagePath} alt="Weather API">
                         <p>Collecting data from external APIs is part of standard practice with any modern app. This demo connects to two real REST APIs to service information.</p>
                     </AssetImage>
                 </DynamicCard>
                 
                 {/* RIGHT */}
-                <DynamicCard title="Form Modernization" path="/demo/modernize" ariaLabel="Link to Demo page: Form Modernization" color="maroon">
+                <DynamicCard title="Form Modernization" path="/demo/modernize" ariaLabel="Link to Demo page: Form Modernization" color="var(--color2)">
                     <AssetImage src={constructionImagePath} alt="Under Construction">
                         <p>Clunky, outdated forms can prohibit or discourage users from using your product. In this demo, I will present a modernized rewrite of a WinForms style interface.</p>
                     </AssetImage>
                 </DynamicCard>
 
                 {/* CENTER -- The main one must be LAST so it appears in front */}
-                <DynamicCard title="Interactive Data Dashboard" path="/demo/dashboard" ariaLabel="Link to Demo page: Form Modernization" color="darkgreen">
+                <DynamicCard title="Interactive Data Dashboard" path="/demo/dashboard" ariaLabel="Link to Demo page: Form Modernization" color="var(--color3)">
                     <AssetImage src={constructionImagePath} alt="Under Construction">
                         <p>Data visualization is one of my specialties. In this demo, I will demonstrate using chart libraries combined with live data simulation.</p>
                     </AssetImage>

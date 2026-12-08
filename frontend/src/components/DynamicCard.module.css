@@ -1,7 +1,7 @@
 .container {
     border: 2px solid #ffffffaa;
     border-radius: 2em;
-    background: linear-gradient(145deg, var(--base-color, blue) 0%, #3e3e3e 100%);
+    background: linear-gradient(145deg, var(--base-color, blue) 0%, var(--card-bg) 100%);
     box-shadow: rgba(0,0,0,0.4) 10px 10px;
     padding: 1em;
     /* Standard sizing */
@@ -11,7 +11,7 @@
 
 .container > h3 { text-align: center;}
 
-.container > h3 a { color: white; }
+.container > h3 a { color: inherit; }
 
 
 @media (min-width: 768px) {
