@@ -1,37 +1,28 @@
-import aspireLogo from '/Aspire.png';
-import gitHubLogo from '/github.svg';
 
 export function About() {
     return (
         <div>
-            <p>This project is based on the Aspire ASP.NET Core + React/TSX Front End template in Visual Studio.</p>
-            <a
-                href="https://aspire.dev"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Visit Aspire website (opens in new tab)"
-                className="logo-link"
-            >
-            </a>
-            <h1>
-                <img className="header-logo-img" src={aspireLogo} alt="Aspire logo" />
-                Aspire Starter
-            </h1>
-            <p className="app-subtitle">Modern distributed application development</p>
 
-            <a href="https://aspire.dev" target="_blank" rel="noopener noreferrer">
-                Learn more about Aspire<span className="visually-hidden"> (opens in new tab)</span>
-            </a>
-            &ensp;
-            <a
-                href="https://github.com/microsoft/aspire"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="github-link"
-                aria-label="View Aspire on GitHub (opens in new tab)"
-            >
-                <img src={gitHubLogo} alt="GitHub" />
-            </a>
+            <div className="bannerText">
+                <div>
+                    <span className="left">Dare to</span>
+                    <span className="right">dream</span>
+                </div>
+                <div>
+                    <span className="left">Dare to be</span>
+                    <span className="right">different</span>
+                </div>
+            </div>
+
+            <div className="quote">
+                <span className="heading">Don't just take my word for it</span>
+                <p>[Wren] would be a valuable edition to any organization seeking an engineer who combines broad technical expertise with ownership,
+                collaboration, and a strong focus on users.</p>
+                <p>A strong functional collaborator, Wren works effectively with engineers, managers, operational specialists, and QA teams.
+                [They contribute] constructively to code reviews and technical discussions, [respond] thoughtfully to customer needs, and
+                [work] well both independently and as part of a team.</p>
+                <span className="source">VP of Operations, Eppendorf</span>
+            </div>
         </div>
 
     );

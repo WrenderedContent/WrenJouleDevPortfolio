@@ -75,7 +75,7 @@ a:has(img) img {
 }
 
 .main-navigation {
-    background-color: #1f7092;
+    background-color: var(--accent-gradient-start);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -110,7 +110,7 @@ a:has(img) img {
 
 .submenu {
     position: absolute;
-    background: #2e2e2e;
+    background: var(--divider-color);
     padding: 0;
     top: 3.5em;
     left: 0;

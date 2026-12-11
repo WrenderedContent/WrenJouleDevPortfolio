@@ -11,7 +11,19 @@ export function HomePage() {
     return (
         <div>
             <title>Wren Joule - Dev</title>
-            <p style={{"textAlign": "center"} as React.CSSProperties}>Select one of the tiles below to view a demo project.</p>
+
+            <div className="bannerText">
+                <div>
+                    <span className="left">Dare to</span>
+                    <span className="right">dream</span>
+                </div>
+                <div>
+                    <span className="left">Dare to be</span>
+                    <span className="right">different</span>
+                </div>
+            </div>
+
+            <p style={{"textAlign": "center"} as React.CSSProperties}>Select one of the tiles below to view a demo project page.</p>
 
             <Carousel fanRotation={10}>
                 {/* LEFT */}
