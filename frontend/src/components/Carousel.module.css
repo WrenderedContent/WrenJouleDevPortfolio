@@ -2,7 +2,7 @@
 .carousel {
     position: relative;
     height: fit-content;
-    width: 100vw;
+    width: 100%;
     /* Make sure the card transitions don't overlap with text, headers, or footers */
     padding-top: 2em;
     padding-bottom: 2em;
