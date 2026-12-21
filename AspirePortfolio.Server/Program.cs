@@ -1,5 +1,7 @@
 using AspirePortfolio.Server.Interfaces;
+using AspirePortfolio.Server.Models.FrozenPizzaSim_EF;
 using AspirePortfolio.Server.Services;
+using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,8 +29,15 @@ builder.Services.AddHttpClient("NwsClient", (sp, client) =>
     client.DefaultRequestHeaders.Add("Accept", "application/geo+json");
 });
 
-
 builder.Services.AddScoped<IWeatherService, UsZipCodeWeatherService>();
+
+// Connection for the Pizza Sim database managed on MonsterAsp.Net
+builder.Services.AddDbContextFactory<PizzaSimDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DbConnection")));
+
+// Register SimulatorWorker as BOTH a Singleton (for endpoints) and a HostedService (for the background loop)
+builder.Services.AddSingleton<PizzaSimulatorWorker>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PizzaSimulatorWorker>());
 
 // Add services for controllers
 builder.Services.AddProblemDetails();
