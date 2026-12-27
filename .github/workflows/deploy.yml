@@ -1,0 +1,56 @@
+name: Deploy WrenJoule.Dev Site - .NET and Vite
+
+on:
+  push:
+    branches:
+      - main # Branch that publishes to the website
+    paths:
+      - 'AspirePortfolio.Server/**'
+      - 'frontend/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch: # Adds a manual "Run workflow" button in GitHub's Actions tab
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+    environment:
+      name: Production
+      url: https://wrenjoule.dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (for frontend build) # Enables npm install and npm run build
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+          include-prerelease: false
+
+      - name: Publish
+        run: dotnet publish AspirePortfolio.Server/AspirePortfolio.Server.csproj -c Release -f net11.0 -o ./publish
+
+      - name: Create appsettings.Production.json with DbConnection
+        shell: pwsh
+        run: |
+          @{ ConnectionStrings = @{ DbConnection = $env:DB_CONNECTION } } |
+            ConvertTo-Json |
+            Set-Content "./publish/appsettings.Production.json"
+        env:
+          DB_CONNECTION: ${{ secrets.DB_CONNECTION }}
+
+      - name: Deploy to MonsterASP.NET via Web Deploy
+        uses: rasmusbuchholdt/simply-web-deploy@v2
+        with:
+          website-name: ${{ secrets.SITE_NAME }}
+          server-computer-name: ${{ secrets.SERVER_ADDRESS }}
+          server-username: ${{ secrets.SITE_USER }}
+          server-password: ${{ secrets.SITE_PASSWORD }}
+          source-path: ./publish
