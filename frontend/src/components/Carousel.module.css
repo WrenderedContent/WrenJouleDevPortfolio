@@ -104,7 +104,16 @@
         .carousel-item[data-centered="true"] {
             scale: 1.08;
             z-index: 2;
+            position: relative;
         }
+
+            /* Note: this requires that the .stetched_link class does not use a scoped or hashed class name. */
+            .carousel-item[data-centered="true"] :global(.stretched_link)::after {
+                content: "" !important;
+                position: absolute;
+                inset: 0; /* Stretches to fill the container */
+            }
+
         .carousel-item[data-centered="false"] {
             opacity: 0.5;
         }

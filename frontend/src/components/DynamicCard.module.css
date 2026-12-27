@@ -7,6 +7,7 @@
     /* Standard sizing */
     height: 24em;
     width: calc(24em / var(--golden-ratio));
+    position: relative;
 }
 
 .container > h3 { text-align: center;}

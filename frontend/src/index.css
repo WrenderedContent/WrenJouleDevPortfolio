@@ -53,13 +53,17 @@ button {
   }
 }
 
-.center-mix:has(> a):has(img) {
+.center-mix {
     display: flex;
     flex-direction: row;
     justify-content: safe center;
     align-items: safe center;
-    margin: auto;
+    gap: calc(0.5 * 1.375em);
 }
+
+    .center-mix img {
+        height: 1.375em !important;
+    }
 
 a:has(img) img {
     height: 1em;

@@ -20,7 +20,9 @@ export function DynamicCard({ariaLabel, path, title, color, children} : DynamicC
             } as React.CSSProperties}
         >
             <h3>
-                <a className={styles.stretched_link} href={path} title={path}>
+                {/* Here, we must use a global (not scoped) class name
+                    otherwise we cannot affect its behavior from outer components */}
+                <a className="stretched_link" href={path} title={path}>
                     {title}
                     <FontAwesomeIcon className="mobileOnly" icon={faArrowUpRightFromSquare} />
                 </a>

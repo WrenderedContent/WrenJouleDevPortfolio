@@ -122,7 +122,7 @@
 .logo {
   height: 5rem;
   width: auto;
-  transition: transform 300ms ease, filter 300ms ease;
+  transition: scale 300ms ease, transform 300ms ease, filter 300ms ease;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
 }
 
@@ -130,10 +130,10 @@
     height: 1.5rem;
 }
 
-.logo:hover {
-  transform: scale(1.1) rotate(5deg);
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
-}
+    a:has(.logo):hover .logo {
+        transform: scale(1.1) translateY(-4px);
+        filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+    }
 
 .app-title {
   font-size: 2.75rem;
@@ -175,7 +175,7 @@
     font-family: 'Coiny', sans-serif;
     font-weight: 400;
     line-height: 1.1;
-    margin: 1em;
+    margin: 1em 0;
 }
 
     .bannerText div {
@@ -188,12 +188,14 @@
 .bannerText div span.left {
     justify-self: end;
     text-align: right;
+    white-space: nowrap;
 }
 
         .bannerText div span.right {
             justify-self: start;
             text-align: left;
             color: var(--accent-gradient-start);
+            white-space: nowrap;
         }
 
 .connection-check {
