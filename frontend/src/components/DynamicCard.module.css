@@ -22,10 +22,4 @@
         .container > h3 a {
             text-decoration: none;
         }
-
-    .stretched_link::after {
-        content: "";
-        position: absolute;
-        inset: 0; /* Stretches to fill the container */
-    }
 }

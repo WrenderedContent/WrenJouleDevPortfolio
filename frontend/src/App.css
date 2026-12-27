@@ -170,6 +170,7 @@
     max-width: 100%;
 }
 
+/* Banners and links */
 .bannerText {
     font-size: xx-large;
     font-family: 'Coiny', sans-serif;
@@ -197,6 +198,15 @@
             color: var(--accent-gradient-start);
             white-space: nowrap;
         }
+
+
+@media (min-width: 768px) {
+    .stretched_link::after {
+        content: "";
+        position: absolute;
+        inset: 0; /* Stretches to fill the container */
+    }
+}
 
 .connection-check {
     float: right;
