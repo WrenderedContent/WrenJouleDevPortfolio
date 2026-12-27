@@ -47,7 +47,7 @@ jobs:
           DB_CONNECTION: ${{ secrets.DB_CONNECTION }}
 
       - name: Deploy to MonsterASP.NET via Web Deploy
-        uses: rasmusbuchholdt/simply-web-deploy@v2
+        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
         with:
           website-name: ${{ secrets.SITE_NAME }}
           server-computer-name: ${{ secrets.SERVER_ADDRESS }}
