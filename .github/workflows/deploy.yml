@@ -55,7 +55,7 @@ jobs:
           DEST_SITE: ${{ secrets.SITE_NAME }}
           # Matches Visual Studio endpoint URL formatting for Web Management Service (WMSVC)
           # Note that /msdeploy.axd is the IIS handler on MonsterASP.NET server that receives incoming WebDeploy sync packages
-          DEST_URL: https://${{ secrets.SERVER_ADDRESS }}:8172/msdeploy.axd?site=${{ secrets.SITE_NAME }}
+          DEST_URL: https://${{ vars.SERVER_ADDRESS }}:8172/msdeploy.axd?site=${{ secrets.SITE_NAME }}
           USERNAME: ${{ secrets.SITE_USER }}
           PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: |
