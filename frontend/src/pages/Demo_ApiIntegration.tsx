@@ -199,7 +199,7 @@ export function Demo_ApiIntegration() {
                                         aria-label={`Detailed forecast for ${forecast.name}`}
                                         aria-describedby={`tooltip-${index}`}
                                     >
-                                        <FontAwesomeIcon icon={faCircleInfo} title={forecast.detailedForecast}/>
+                                        <FontAwesomeIcon icon={faCircleInfo}/>
                                     </button>
 
                                     <div

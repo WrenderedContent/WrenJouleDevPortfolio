@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
+import { faUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 import styles from "./DynamicCard.module.css";
 import type { ReactNode } from 'react';
 
@@ -24,7 +24,7 @@ export function DynamicCard({ariaLabel, path, title, color, children} : DynamicC
                     otherwise we cannot affect its behavior from outer components */}
                 <a className="stretched_link" href={path} title={path}>
                     {title}
-                    <FontAwesomeIcon className="mobileOnly" icon={faArrowUpRightFromSquare} />
+                    <FontAwesomeIcon className="mobileOnly" icon={faUpRightFromSquare} />
                 </a>
             </h3>
             {children}

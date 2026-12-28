@@ -48,6 +48,7 @@
     position: relative;
     display: inline-flex;
     align-items: center;
+    anchor-name: --info-trigger;
 }
 
 .info-button {
@@ -71,12 +72,16 @@
     }
 
 .info-tooltip-content {
-    position: absolute;
-    bottom: calc(100% + 0.5rem);
-    left: 50%;
-    transform: translateX(-50%);
+    position: fixed;
+    position-anchor: --info-trigger;
+    /* Places above the icon & centers horizontally */
+    position-area: top center;
+    margin-bottom: 0.5rem;
+    bottom: anchor(top);
+    /* Only tries horizontal shifts if it hits left/right edges—never flips vertically */
+    position-try-fallbacks: top span-right, top span-left;
     width: max-content;
-    max-width: 260px;
+    max-width: min(260px, calc(100vw - 2rem));
     padding: 0.65rem 0.85rem;
     border-radius: 0.5rem;
     background-color: #1e293b;
@@ -86,7 +91,6 @@
     text-align: left;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25);
     z-index: 20 !important;
-    /* Hidden by default without breaking screen readers */
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
