@@ -47,12 +47,19 @@ jobs:
           DB_CONNECTION: ${{ secrets.DB_CONNECTION }}
 
       - name: Deploy to MonsterASP.NET via Web Deploy
-        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
-        with:
-          website-name: ${{ secrets.SITE_NAME }}
-          server-computer-name: ${{ secrets.SERVER_ADDRESS }}
-          server-username: ${{ secrets.SITE_USER }}
-          server-password: ${{ secrets.SITE_PASSWORD }}
-          source-path: ./publish
-          skip-app-pool: true
-          app-offline: true
+        shell: pwsh
+        run: |
+          $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          $publishPath = (Resolve-Path "./publish").Path
+          & $msdeploy `
+            -verb:sync `
+            -source:iisApp="$publishPath" `
+            -dest:iisApp="$env:WEBSITE_NAME",ComputerName="https://$($env:SERVER_COMPUTER_NAME):8172/msdeploy.axd?site=$($env:WEBSITE_NAME)",UserName="$env:SERVER_USERNAME",Password="$env:SERVER_PASSWORD",AuthType="Basic" `
+            -enableRule:AppOffline `
+            -enableRule:DoNotDeleteRule `
+            -allowUntrusted
+        env:
+          WEBSITE_NAME: ${{ secrets.SITE_NAME }}
+          SERVER_COMPUTER_NAME: ${{ secrets.SERVER_ADDRESS }}
+          SERVER_USERNAME: ${{ secrets.SITE_USER }}
+          SERVER_PASSWORD: ${{ secrets.SITE_PASSWORD }}
