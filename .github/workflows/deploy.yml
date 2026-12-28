@@ -49,23 +49,22 @@ jobs:
       # Deploy via Command Line
       # For more info see https://help.monsterasp.net/websites/deploy/command-line
       - name: Deploy to MonsterASP.NET via Web Deploy
-        shell: pwsh
-        run: |
-          $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
-          $publishPath = (Resolve-Path "./publish").Path
-          & $msdeploy `
-            -verb:sync `
-            -source:contentPath="$publishPath" `
-            -dest:contentPath="$env:WEBSITE_NAME",ComputerName="$env:DEPLOY_URL",UserName="$env:SERVER_USERNAME",Password="$env:SERVER_PASSWORD",AuthType="Basic",includeAcls="False" `
-            -allowUntrusted `
-            -disableLink:AppPoolExtension `
-            -disableLink:ContentExtension `
-            -disableLink:CertificateExtension `
-            -verbose
+        shell: cmd
         env:
-          WEBSITE_NAME: ${{ secrets.SITE_NAME }}
-          SERVER_USERNAME: ${{ secrets.SITE_USER }}
-          SERVER_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          SOURCE_PATH: ${{ github.workspace }}\publish
+          DEST_SITE: ${{ secrets.SITE_NAME }}
           # Matches Visual Studio endpoint URL formatting for Web Management Service (WMSVC)
           # Note that /msdeploy.axd is the IIS handler on MonsterASP.NET server that receives incoming WebDeploy sync packages
-          DEPLOY_URL: https://${{ secrets.SERVER_COMPUTER_NAME }}:8172/msdeploy.axd?site=${{ secrets.WEBSITE_NAME }}
+          DEST_URL: https://${{ secrets.SERVER_ADDRESS }}:8172/msdeploy.axd?site=${{ secrets.SITE_NAME }}
+          USERNAME: ${{ secrets.SITE_USER }}
+          PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe" ^
+          -verb:sync ^
+          -source:contentPath="%SOURCE_PATH%" ^
+          -dest:contentPath="%DEST_SITE%",computerName="%DEST_URL%",userName="%USERNAME%",password="%PASSWORD%",authtype="Basic",includeAcls="False" ^
+          -allowUntrusted ^
+          -disableLink:AppPoolExtension ^
+          -disableLink:ContentExtension ^
+          -disableLink:CertificateExtension ^
+          -verbose
