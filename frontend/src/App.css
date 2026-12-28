@@ -80,6 +80,10 @@
 }
 
 /* Accessibility utilities */
+.clear {
+    clear: both;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

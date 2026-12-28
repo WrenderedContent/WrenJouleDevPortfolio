@@ -69,6 +69,8 @@ export function Demo_DataDashboard() {
             {apiOnline === true && <div className='connection-check good'>Database connected</div>}
             {apiOnline === false && <div className='connection-check bad'>Database disconnected</div>}
 
+            <div className="clear"/>
+
             <AssetImage src={constructionImagePath} alt="Under Construction">
                 <p>This is still a MAJOR work in progress! Eventually, it'll showcase my development experience and capabilities through an interactive,
                     mobile and desktop browser friendly web app. Right now, it's just showing primitive database access through Entity Framework.</p>
