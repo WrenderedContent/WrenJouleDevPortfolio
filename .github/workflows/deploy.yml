@@ -54,3 +54,5 @@ jobs:
           server-username: ${{ secrets.SITE_USER }}
           server-password: ${{ secrets.SITE_PASSWORD }}
           source-path: ./publish
+          skip-app-pool: true
+          app-offline: true
