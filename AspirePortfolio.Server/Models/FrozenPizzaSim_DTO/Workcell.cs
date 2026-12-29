@@ -11,6 +11,13 @@ public class Workcell
 
 public static class WorkcellHelpers
 {
+    static WorkcellHelpers()
+    {
+        // Prevent Mapster from infinitely recursing through EF Core back-references
+        TypeAdapterConfig<Machine, Machine_Ordered>.NewConfig()
+            .MaxDepth(2);
+    }
+
     public static IEnumerable<Workcell> GroupByWorkcell(this IEnumerable<Machine> machines)
     {
         var groupedByTypeCode = machines.GroupBy(m => m.MachineCode.Split('-').First());    // These are all the same workcell

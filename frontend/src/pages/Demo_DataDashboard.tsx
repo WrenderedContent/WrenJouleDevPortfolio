@@ -54,6 +54,8 @@ export function Demo_DataDashboard() {
         const controller = new AbortController();
         checkDbConnection(controller);
         getWorkcells(controller);
+
+        return () => controller.abort();
     }, []); // Empty array ensures this is only run one time
 
     return (
@@ -85,7 +87,12 @@ export function Demo_DataDashboard() {
                     <ul>
                         {w.machines.sort((a, b) => a.workcellSequenceIndex - b.workcellSequenceIndex).map(m => (
                             <li key={m.machineCode}>
-                                {m.machineCode}: {m.machineType} with tool {m.currentTool?.toolCode ?? 'None'}
+                                {m.machineCode}: {m.machineType} with tool {m.currentTool?.toolCode ?? 'None'},
+                                current status: {m.statusEvents.length > 0 ? (<span>
+                                    <b>{m.statusEvents[0].status}</b>
+                                    <span> since </span>
+                                    <span>{new Date(m.statusEvents[0].startedAtUtc).toLocaleTimeString()}</span>
+                                    </span>) : "Unknown"}
                             </li>
                         ))}
                     </ul>

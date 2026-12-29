@@ -41,10 +41,19 @@ public class PizzaSimDbContext(DbContextOptions<PizzaSimDbContext> options) : Db
             .HasForeignKey(r => r.ToolId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        modelBuilder.Entity<TelemetryHistory5Min>()
-            .HasOne(h => h.Tool)
-            .WithMany()
-            .HasForeignKey(h => h.ToolId)
-            .OnDelete(DeleteBehavior.NoAction);
+        var utcConverter = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
+            v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(),
+            v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(DateTime) || property.ClrType == typeof(DateTime?))
+                {
+                    property.SetValueConverter(utcConverter);
+                }
+            }
+        }
     }
 }

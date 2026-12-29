@@ -12,4 +12,6 @@ public class Machine_Ordered
 
     public decimal TargetCycleTimeSec { get; set; }
     public Tool? CurrentTool { get; set; }
+    public IEnumerable<MachineStatusEvent> StatusEvents { get; set; } = [];
+    public IEnumerable<TelemetryRaw> RawTelemetry { get; set; } = [];
 }

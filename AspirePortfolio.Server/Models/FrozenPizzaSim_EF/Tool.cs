@@ -7,6 +7,7 @@ public class Tool
 {
     public int ToolId { get; set; }
     [MaxLength(30)] public string ToolCode { get; set; } = string.Empty;
+    [MaxLength(255)] public string ToolDescription { get; set;  } = string.Empty;
     [MaxLength(30)] public string MachineType { get; set; } = string.Empty;
 
     public int PartitioningCount { get; set; }

@@ -1,5 +1,6 @@
 ﻿using AspirePortfolio.Server.Models.FrozenPizzaSim_EF;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace AspirePortfolio.Server.Services;
 
@@ -87,9 +88,178 @@ public sealed class PizzaSimulatorWorker(IDbContextFactory<PizzaSimDbContext> _d
         await db.SaveChangesAsync(ct);
     }
 
-    private static Task SimulateStepAsync(PizzaSimDbContext db, DateTime from, DateTime to, bool isLive, CancellationToken ct)
+    private static async Task SimulateStepAsync(PizzaSimDbContext db, DateTime from, DateTime to, bool isLive, CancellationToken ct)
     {
-        // Your machine, tool, cold-storage, and material updates go here
-        return Task.CompletedTask;
+        var elapsed = (to - from).TotalSeconds;
+        if (elapsed <= 0) return;
+
+        // Load machines, with their currently equipped tool data
+        var machines = await db.Machines
+            .Include(m => m.CurrentTool)
+            .ToListAsync(ct);
+
+        if (machines.Count == 0) return;
+
+        // Load all tools and "live" statuses once so we can swap tools in memory without extra DB queries
+        var allTools = await db.Tools
+            .Include(t => t.AssignedMachine)
+            .ToListAsync(ct);
+        var openStatusEvents = await db.MachineStatusEvents
+            .Where(e => e.EndedAtUtc == null)
+            .ToListAsync(ct);
+
+        // 5-minute bucket timestamp for rollups
+        var bucketStart = new DateTime(to.Year, to.Month, to.Day, to.Hour, (int)(to.Minute / 5.0) * 5, 0, DateTimeKind.Utc);
+        var existingBuckets = await db.TelemetryHistory5Min
+            .Where(b => b.BucketStartUtc == bucketStart)
+            .ToListAsync(ct);
+
+        foreach (var machine in machines)
+        {
+            // Get next status
+            var currentStatus = openStatusEvents.LastOrDefault(e => e.MachineId == machine.MachineId);
+            string nextStatus = GetNextStatusByProbability(currentStatus?.Status, elapsed);
+
+            // Update timestamp for current status event (if present) and then add a new event
+            if (currentStatus?.Status != nextStatus)
+            {
+                currentStatus?.EndedAtUtc = to;
+                db.MachineStatusEvents.Add(new MachineStatusEvent
+                {
+                    MachineId = machine.MachineId,
+                    Status = nextStatus,
+                    StartedAtUtc = to
+                });
+            }
+
+            // Tool partitioning: make sure a tool is assigned; occasionally swap tools.
+            var compatibleTools = allTools.Where(t => t.MachineType == machine.MachineType);
+            var availableTools = compatibleTools.Where(t => t.AssignedMachine is null).ToList();
+
+            if (availableTools.Count > 0)
+            {
+                bool needsTool = machine.CurrentToolId is null;
+
+                // Chance of tool changeover simulation is higher if the current tool has low partitioning
+                var missingCavitation = machine.CurrentTool is null ? 0
+                    : (double)(machine.CurrentTool.TargetPiecesPerCycle - machine.CurrentTool.PartitioningCount) / machine.CurrentTool.TargetPiecesPerCycle;
+
+                bool randomSwap = (nextStatus == "Running") && Random.Shared.NextDouble() < Math.Max(missingCavitation, Math.Min(0.15, .003 * elapsed));
+
+                if (needsTool || randomSwap)
+                {
+                    var chosenTool = availableTools.ElementAt(Random.Shared.Next(availableTools.Count));
+                    machine.CurrentToolId = chosenTool.ToolId;
+                    machine.CurrentTool = chosenTool;
+
+                    // 60% chance the tool has been repaired with all partitioning
+                    if (Random.Shared.NextDouble() < 0.6)
+                    {
+                        chosenTool.PartitioningCount = chosenTool.TargetPiecesPerCycle;
+                    }
+                }
+            }
+
+            // 3. GOOD & SCRAPPED PARTS (Only produced while Running)
+            int goodParts = 0;
+            int scrappedParts = 0;
+            decimal actualCycleTime = 0;
+            int cavities = 1;
+
+            if (nextStatus == "Running")
+            {
+                // Apply a slight jitter to the actual cycle time
+                double jitter = 0.9 + (Random.Shared.NextDouble() * 0.2);
+                actualCycleTime = machine.TargetCycleTimeSec * (decimal)jitter;
+
+                // 2% chance of degrading the partitioning of the tool
+                cavities = machine.CurrentTool?.PartitioningCount ?? 1;
+                if (Random.Shared.NextDouble() < 0.02)
+                {
+                    var blocked = Random.Shared.Next(1, 3);
+                    cavities = Math.Max(1, cavities - blocked);
+                }
+
+                var cycles = elapsed / (double)actualCycleTime;
+                int totalPieces = (int)Math.Round(cycles * cavities);
+
+                if (totalPieces > 0)
+                {
+                    // ~4% average scrap rate with minor variance
+                    double scrapRate = 0.02 + (Random.Shared.NextDouble() * 0.04);
+                    scrappedParts = (int)Math.Round(totalPieces * scrapRate);
+                    goodParts = Math.Max(0, totalPieces - scrappedParts);
+                }
+            }
+
+            // 4. WRITE TELEMETRY (Raw for live/recent + 5-min rollup bucket)
+            if (isLive)
+            {
+                db.TelemetryRaw.Add(new TelemetryRaw
+                {
+                    MachineId = machine.MachineId,
+                    ToolId = machine.CurrentToolId,
+                    RecordedAtUtc = to,
+                    Status = nextStatus,
+                    GoodPieces = goodParts,
+                    ScrapPieces = scrappedParts,
+                    PiecesPerCycle = cavities,
+                    CycleTimeSec = actualCycleTime
+                });
+            }
+
+            var bucket = existingBuckets.FirstOrDefault(b => b.MachineId == machine.MachineId);
+            if (bucket is null)
+            {
+                bucket = new TelemetryHistory5Min
+                {
+                    MachineId = machine.MachineId,
+                    BucketStartUtc = bucketStart,
+                    SampleCount = 1,
+                    TotalGoodPieces = goodParts,
+                    TotalScrapPieces = scrappedParts,
+                    // TODO: Add remaining telemetry roll up
+                    
+                };
+                existingBuckets.Add(bucket);
+                db.TelemetryHistory5Min.Add(bucket);
+            }
+            else
+            {
+                bucket.SampleCount += 1;
+                bucket.TotalGoodPieces += goodParts;
+                bucket.TotalScrapPieces += scrappedParts;
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
     }
+
+    private static string GetNextStatusByProbability(string? currentStatus, double elapsedSeconds)
+    {
+        // Probability scaled by elapsed time
+        // Approx. 2% chance per 3s tick to change state while running; 15% chance per 3s tick to recover from downtime
+        currentStatus ??= "Running";
+        var nextStatus = currentStatus;
+
+        if (currentStatus == "Running")
+        {
+            // Scale probability gently so 5-min catch-up chunks don't over-trigger
+            double faultChance = Math.Min(0.25, 0.006 * elapsedSeconds);
+            if (Random.Shared.NextDouble() < faultChance)
+            {
+                nextStatus = Random.Shared.NextDouble() < 0.75 ? "Idle" : "Fault";
+            }
+        }
+        else
+        {
+            double recoverChance = Math.Min(0.85, 0.05 * elapsedSeconds);
+            if (Random.Shared.NextDouble() < recoverChance)
+            {
+                nextStatus = "Running";
+            }
+        }
+
+        return nextStatus;
+    } 
 }

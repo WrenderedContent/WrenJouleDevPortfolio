@@ -18,9 +18,16 @@ public class InfoController(PizzaSimulatorWorker worker, IDbContextFactory<Pizza
     {
         worker.RecordViewerActivity();
 
+        var telemetryCutoffUtc = DateTime.UtcNow.AddMinutes(-2);
+
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var machines = await db.Machines.ToListAsync(ct);
-        var workcells = machines.GroupByWorkcell();
+        var machines = await db.Machines
+            .Include(m => m.CurrentTool)
+            .Include(m => m.StatusEvents.Where(s => s.EndedAtUtc == null))
+            .Include(m => m.RawTelemetry.Where(t => t.RecordedAtUtc > telemetryCutoffUtc))
+            .ToListAsync(ct);
+
+        var workcells = machines.GroupByWorkcell().ToList();
         return Ok(workcells);
     }
 }

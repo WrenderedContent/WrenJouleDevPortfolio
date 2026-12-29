@@ -27,6 +27,7 @@ public class TelemetryRaw
     public int PiecesPerCycle { get; set; }
     public int GoodPieces { get; set; }
     public int ScrapPieces { get; set; }
+    public string Status { get; set; }
 }
 
 /// <summary>
@@ -38,9 +39,6 @@ public class TelemetryHistory5Min
     public DateTime BucketStartUtc { get; set; }
     public int MachineId { get; set; }
     public Machine Machine { get; set; } = null!;
-
-    public int? ToolId { get; set; }
-    public Tool? Tool { get; set; }
 
     public int SampleCount { get; set; }
 

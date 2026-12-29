@@ -12,6 +12,9 @@ public class Machine
     [Column(TypeName = "decimal(10,2)")]
     public decimal TargetCycleTimeSec { get; set; }
 
+    [Column(TypeName = "decimal(10,2)")]
+    public decimal? CurrentCycleTimeSec { get; set; }
+
     // Nullable Foreign Key (FK) for the tool slot
     public int? CurrentToolId { get; set; }
     public Tool? CurrentTool { get; set; }
