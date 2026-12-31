@@ -1,0 +1,115 @@
+.card {
+    border: 2px solid #dedede;
+    border-radius: 0.5rem;
+    display: block;
+    overflow: clip;
+    width: 100%;
+    height: min-content;
+}
+
+@media (min-width: 768px) {
+    .card {
+        display: grid;
+        grid-template-columns: 5rem 1fr;
+        flex: 1;
+        width: fit-content;
+    }
+}
+
+.header {
+    grid-column: 1;
+    padding: 0.5rem;
+    background: gray;
+}
+
+    .header[data-status="Running"] {
+        background: var(--good);
+    }
+
+    .header[data-status="Idle"] {
+        background: var(--warn);
+    }
+
+    .header[data-status="Fault"] {
+        background: var(--bad);
+    }
+
+.content {
+    grid-column: 2;
+    padding: 0.5rem;
+    background: var(--card-bg);
+
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+}
+
+.tools:not(:empty) {
+    display: flex;
+    border-bottom: 1px solid gray;
+    height: min-content;
+    padding-bottom: 0.5em;
+    margin-bottom: 0.5em;
+}
+
+.eachTool {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+}
+
+.toolName {
+    font-size: 1.5em;
+}
+
+.partitioning {
+    float: right;
+    text-align: right;
+}
+
+.statusText {
+    white-space: nowrap;
+}
+
+.statusText[data-status="Running"]:before{
+    content: '● ';
+    color: var(--good);
+}
+
+.statusText[data-status="Idle"]:before{
+    content: '● ';
+    color: var(--warn);
+}
+
+.statusText[data-status="Fault"]:before{
+    content: '● ';
+    color: var(--bad);
+}
+
+.cycleTime {
+    display: inline-block;
+    margin-right: 0.5em;
+}
+
+.eachMachine {
+
+}
+
+.machineName {
+    font-weight: bold;
+}
+
+.goodParts {
+    display: inline-block;
+    color: var(--good);
+    margin-right: 0.5em;
+}
+
+.badParts {
+    display: inline-block;
+    color: var(--bad);
+    margin-right: 0.5em;
+}
+
+.goodParts:before, .badParts:before {
+    display: inline-block;
+}

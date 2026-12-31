@@ -27,7 +27,7 @@ public class TelemetryRaw
     public int PiecesPerCycle { get; set; }
     public int GoodPieces { get; set; }
     public int ScrapPieces { get; set; }
-    public string Status { get; set; }
+    public string Status { get; set; } = string.Empty;
 }
 
 /// <summary>

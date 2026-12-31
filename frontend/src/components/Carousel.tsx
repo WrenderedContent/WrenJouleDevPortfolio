@@ -21,8 +21,14 @@ function updateCardFan(carousel: HTMLElement | null) {
       const offset = (cardCenter - carouselCenter) / cardRect.width;
       const clampedOffset = Math.max(-1.5, Math.min(1.5, offset));
     
-      card.style.setProperty('--scroll-offset', clampedOffset.toFixed(3));
-      card.dataset.centered = String(Math.abs(offset) < 0.35);
+      const centered = Math.abs(offset) < 0.35;
+      card.dataset.centered = String(centered);
+
+      if (centered == true){
+        card.style.setProperty('--scroll-offset', "0");
+      } else {
+        card.style.setProperty('--scroll-offset', clampedOffset.toFixed(3));
+      }
     });
 }
 

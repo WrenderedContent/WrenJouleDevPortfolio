@@ -30,6 +30,7 @@
     --color2_base: #a85172;
     --color3_base: #47a66f;
     --good: #47a66f;
+    --warn: #d1ad54;
     --bad: #ef4444;
     --color1: hsl(from var(--color1_base) h calc(s + 20) calc(l - 5));
     --color2: hsl(from var(--color2_base) h calc(s + 20) calc(l - 5));
@@ -77,6 +78,13 @@
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+}
+
+.flex {
+    display: flex;
+    position: relative;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 /* Accessibility utilities */

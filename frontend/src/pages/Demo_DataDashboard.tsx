@@ -1,62 +1,88 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import type { WorkcellDto } from '../../types/api_objects/PizzaModels';
 import { AssetImage } from '../components/AssetImage';
+import { PizzaLineDashboardCard } from '../components/PizzaLineDashboardCard';
 
 export function Demo_DataDashboard() {
     const [apiOnline, setApiOnline] = useState<boolean>(false);
+    const [displayedError, setDisplayedError] = useState<string | null>(null);
     const [workcells, setWorkcells] = useState<WorkcellDto[] | null>(null);
     const constructionImagePath = "/placeholder/undraw_under-construction_c2y1.svg";
+    const lastJsonWorkcellDataRef = useRef<string>('');
 
-    // Function to check the DB connection
-    async function checkDbConnection(controller: AbortController) {
-        try {
-            const response = await fetch('/simulator/check', {
-                signal: controller.signal
-            });
-
-            if (!response.ok) {
-                setApiOnline(false);
-                return;
-            }
-
-            const result: boolean = await response.json();
-            setApiOnline(result);
-        } catch (err) {
-            if ((err as Error).name !== 'AbortError') {
-                setApiOnline(false);
-            }
-        }
-    }
-
-    // Function to get the list of workcells
-    async function getWorkcells(controller: AbortController) {
-        try {
-            const response = await fetch('/simulator/info/workcells', {
-                signal: controller.signal
-            });
-
-            if (!response.ok) {
-                setWorkcells([]);
-                return;
-            }
-
-            const result: WorkcellDto[] = await response.json();
-            setWorkcells(result);
-        } catch (err) {
-            if ((err as Error).name !== 'AbortError') {
-                setWorkcells([]);
-            }
-        }
-    }
-
-    // When any effect is used, call the endpoints to update data
     useEffect(() => {
-        const controller = new AbortController();
-        checkDbConnection(controller);
-        getWorkcells(controller);
+        const cts = new AbortController();
 
-        return () => controller.abort();
-    }, []); // Empty array ensures this is only run one time
+        // Function to check the DB connection
+        async function checkDbConnection(): Promise<boolean> {
+            try {
+                const response = await fetch('/simulator/check', {
+                    signal: cts.signal
+                });
+
+                if (!response.ok) {
+                    setDisplayedError("Unable to connect to database");
+                    return false;
+                }
+
+                const result: boolean = await response.json();
+                setDisplayedError(null);
+                return result;
+
+            } catch (err) {
+                if ((err as Error).name !== 'AbortError') {
+                    setDisplayedError("Database connection failed: " + (err as Error).name);
+                }
+                return false;
+            }
+        }
+
+        // Function to get the list of workcells
+        async function getWorkcells() {
+            try {
+                const response = await fetch('/simulator/info/workcells', {
+                    signal: cts.signal
+                });
+
+                if (!response.ok) {
+                    setWorkcells([]);
+                    setDisplayedError("Error fetching workcell data");
+                    return;
+                }
+
+                const result: WorkcellDto[] = await response.json();
+                setDisplayedError(null);
+
+                // Only update React state if the payload actually changed
+                const serialized = JSON.stringify(result);
+                if (serialized != lastJsonWorkcellDataRef.current){
+                    lastJsonWorkcellDataRef.current = serialized;
+                    setWorkcells(result);
+                }
+            } catch (err) {
+                if ((err as Error).name !== 'AbortError') {
+                    setWorkcells([]);
+                    setDisplayedError("API call failed: " + (err as Error).name);
+                }
+            }
+        }
+
+        // Check DB first, then fetch workcells immediately and on interval
+        const poll = async () => {
+            const isOnline = await checkDbConnection();
+            setApiOnline(isOnline);
+
+            if (isOnline) await getWorkcells();
+        }
+
+        poll();
+        const timerId = setInterval(poll, 3000);
+
+        return () => {
+            clearInterval(timerId);
+            cts.abort();
+        }
+    }, []);
 
     return (
         <div>
@@ -67,9 +93,14 @@ export function Demo_DataDashboard() {
                 across our global operation.</p>
                 <span className="source">VP of Operations, Eppendorf</span>
             </div>
-            {apiOnline === null && <div className='connection-check'>Checking database connection...</div>}
-            {apiOnline === true && <div className='connection-check good'>Database connected</div>}
-            {apiOnline === false && <div className='connection-check bad'>Database disconnected</div>}
+
+            {/* Connection status and error */}
+            <div>
+                {apiOnline === null && <div className='connection-check'>Checking database connection...</div>}
+                {apiOnline === true && <div className='connection-check good'>Database connected</div>}
+                {apiOnline === false && <div className='connection-check bad'>Database disconnected</div>}
+                <div className='error-text'>{displayedError}</div>
+            </div>
 
             <div className="clear"/>
 
@@ -79,26 +110,13 @@ export function Demo_DataDashboard() {
             </AssetImage>
 
             <h2>Workcells</h2>
-            <ul>
+            <div className="flex">
             {workcells && workcells.map((w : WorkcellDto) => (
+                
                 // Always include a unique key prop in outermost element
-                <li key={w.name}>
-                    {w.name} contains machines:
-                    <ul>
-                        {w.machines.sort((a, b) => a.workcellSequenceIndex - b.workcellSequenceIndex).map(m => (
-                            <li key={m.machineCode}>
-                                {m.machineCode}: {m.machineType} with tool {m.currentTool?.toolCode ?? 'None'},
-                                current status: {m.statusEvents.length > 0 ? (<span>
-                                    <b>{m.statusEvents[0].status}</b>
-                                    <span> since </span>
-                                    <span>{new Date(m.statusEvents[0].startedAtUtc).toLocaleTimeString()}</span>
-                                    </span>) : "Unknown"}
-                            </li>
-                        ))}
-                    </ul>
-                </li>
+                <PizzaLineDashboardCard key={w.name} machines={w.machines} currentOverallStatus={w.currentOverallStatus} name={w.name}/>
             ))}
-            </ul>
+            </div>
         </div>
   );
 }

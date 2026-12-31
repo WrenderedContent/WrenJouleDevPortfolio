@@ -1,6 +1,7 @@
 export interface WorkcellDto {
     name: string,
-    machines: MachineDto[];
+    machines: MachineDto[],
+    currentOverallStatus: string,
 }
 
 export interface MachineDto {
@@ -9,8 +10,11 @@ export interface MachineDto {
     machineType: string,
     targetCycleTimeSec: number,
     currentTool: Tool,
-    statusEvents: MachineStatusEvent[],
-    rawTelemetry: TelemetryRaw[];
+    currentCycleTime: number,
+    goodPiecesToday: number,
+    scrapPiecesToday: number,
+    currentStatus: string,
+    currentStatusSince: string
 }
 
 export interface Tool {

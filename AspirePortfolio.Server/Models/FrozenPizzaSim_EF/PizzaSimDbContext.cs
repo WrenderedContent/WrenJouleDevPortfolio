@@ -34,13 +34,6 @@ public class PizzaSimDbContext(DbContextOptions<PizzaSimDbContext> options) : Db
             .HasForeignKey<Machine>(m => m.CurrentToolId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // 4. Prevent cascade-delete conflicts on historical tool references
-        modelBuilder.Entity<TelemetryRaw>()
-            .HasOne(r => r.Tool)
-            .WithMany()
-            .HasForeignKey(r => r.ToolId)
-            .OnDelete(DeleteBehavior.NoAction);
-
         var utcConverter = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
             v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(),
             v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
