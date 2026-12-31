@@ -111,7 +111,7 @@ export function Demo_DataDashboard() {
 
             <h2>Workcells</h2>
             <div className="flex">
-            {workcells && workcells.map((w : WorkcellDto) => (
+            {workcells && workcells.sort((a, b) => a.name.localeCompare(b.name)).map((w : WorkcellDto) => (
                 
                 // Always include a unique key prop in outermost element
                 <PizzaLineDashboardCard key={w.name} machines={w.machines} currentOverallStatus={w.currentOverallStatus} name={w.name}/>

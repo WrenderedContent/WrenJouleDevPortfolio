@@ -106,7 +106,7 @@ export function Demo_ApiIntegration() {
                                 disabled={loading || zipInput.length !== 5}
                                 aria-label="Get weather forecast for entered zip code"
                             >
-                                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                                <FontAwesomeIcon icon={faMagnifyingGlass} className="zip-submit-icon" />
                             </button>
                         </form>
                     </fieldset>

@@ -1,7 +1,8 @@
 .container {
     border: 2px solid #ffffffaa;
     border-radius: 2em;
-    background: linear-gradient(145deg, var(--base-color, blue) 0%, var(--card-bg) 100%);
+    background: linear-gradient(145deg, var(--base-color, blue) 0%, 
+        rgba(from var(--card-bg) r g b / 1) 100%);
     box-shadow: rgba(0,0,0,0.4) 10px 10px;
     padding: 1em;
     /* Standard sizing */
